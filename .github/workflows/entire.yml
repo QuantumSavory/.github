@@ -1,0 +1,73 @@
+name: Entire session logs
+
+on:
+  workflow_call:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  comment:
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    concurrency: entire-session-links-${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const {owner, repo} = context.repo
+            const number = context.issue.number
+            const base = `https://entire.com/gh/${owner}/${repo}`
+            const marker = '<!-- entire-session-links -->'
+
+            // Entire shards checkpoint refs by the last two characters of the ID.
+            // Read commit messages only. The checkpoint files contain transcripts.
+            async function sessions(id) {
+              const sha = `refs/entire/checkpoints/${id.slice(-2)}/${id}`
+              try {
+                const {data} = await github.rest.repos.listCommits({owner, repo, sha, per_page: 100})
+                const ids = new Set()
+                for (const {commit} of data) {
+                  for (const [, session] of commit.message.matchAll(/^Entire-Session: ([\w-]+)$/gm)) {
+                    ids.add(session)
+                  }
+                }
+                return [...ids]
+              } catch (error) {
+                if (error.status !== 404) throw error
+                return [] // Older checkpoints use a shared branch.
+              }
+            }
+
+            const commits = await github.paginate(github.rest.pulls.listCommits, {
+              owner, repo, pull_number: number, per_page: 100
+            })
+            const lines = []
+            for (const {sha, commit} of commits) {
+              const match = commit.message.match(/^Entire-Checkpoint: ([0-9a-f]{12}|[0-9A-HJKMNP-TV-Z]{26})$/m)
+              if (!match) continue
+              const links = [`[\`${sha.slice(0, 7)}\`](${base}/commit/${sha})`]
+              const ids = await sessions(match[1])
+              ids.forEach((id, i) => {
+                const label = ids.length === 1 ? 'View session' : `Session ${i + 1}`
+                links.push(`[${label}](${base}/session/${id})`)
+              })
+              lines.push(`- ${links.join(' · ')}`)
+            }
+
+            const issue = {owner, repo, issue_number: number}
+            const comments = await github.paginate(github.rest.issues.listComments, {...issue, per_page: 100})
+            const previous = comments.find(c => c.user.login === 'github-actions[bot]' && c.body.startsWith(marker))
+            const body = [marker, '### Entire session logs', '', ...lines].join('\n')
+            if (!lines.length) {
+              if (previous) await github.rest.issues.deleteComment({owner, repo, comment_id: previous.id})
+            } else if (!previous) {
+              await github.rest.issues.createComment({...issue, body})
+            } else if (previous.body !== body) {
+              await github.rest.issues.updateComment({owner, repo, comment_id: previous.id, body})
+            }
