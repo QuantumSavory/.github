@@ -1,0 +1,5 @@
+User request:
+
+The README you have added is nonsensical -- it documents one specific thing out of a repo that has many other purposes. Remove the readme edits and give me a suggestions for what I can add to AGENTS.md so that you do not make this mistake in the future.
+
+Scope for this session: This is the dedicated, pre-checked worktree for QuantumSavory/.github PR #4. Restore only the root README.md from origin/main using git show origin/main:README.md > README.md and verify the file matches. Leave the existing workflow and profile/README.md untouched. No commits, staging, network, subagents, or other edits. Return one sentence of suggested guidance in chat only.

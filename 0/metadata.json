@@ -1,0 +1,48 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MB2AJHC58HHCRHP385R3F4D5",
+  "session_id": "01a2c4a8-0dae-7ba0-86c4-5f6d07ef9fe3",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-30T01:56:01.706643041Z",
+  "branch": "Krastanov/codex/entire-session-links",
+  "checkpoints_count": 1,
+  "save_step_count": 1,
+  "files_touched": [
+    "README.md"
+  ],
+  "agent": "Codex",
+  "model": "gpt-6.3-astra",
+  "turn_id": "b49be869d268",
+  "compact_transcript_start": 0,
+  "token_usage": {
+    "input_tokens": 11594,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 39406,
+    "output_tokens": 314,
+    "api_call_count": 3
+  },
+  "session_token_usage": {
+    "input_tokens": 11594,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 39406,
+    "output_tokens": 314,
+    "api_call_count": 3
+  },
+  "redaction": {
+    "replacements": 0,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 0,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 1
+  }
+}
